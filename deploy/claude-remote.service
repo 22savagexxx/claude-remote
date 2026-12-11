@@ -1,0 +1,17 @@
+# systemd user unit: ~/.config/systemd/user/claude-remote.service
+#   systemctl --user enable --now claude-remote
+#
+# Run it as the user who is logged in to Claude Code, never as root.
+
+[Unit]
+Description=claude-remote
+After=network-online.target
+
+[Service]
+EnvironmentFile=%h/.config/claude-remote/env
+ExecStart=%h/.local/bin/claude-remote
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target
