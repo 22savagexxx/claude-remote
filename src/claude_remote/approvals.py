@@ -29,7 +29,8 @@ class ApprovalBroker:
         """The human's answer, or None if nobody answered in time."""
         pending = self._pending[request_id]
         try:
-            return await asyncio.wait_for(pending.future, self._timeout)
+            async with asyncio.timeout(self._timeout):
+                return await pending.future
         except TimeoutError:
             return None
         finally:

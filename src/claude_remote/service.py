@@ -140,10 +140,13 @@ class Service:
         if running is None:
             await chat.send("Nothing is running.")
             return
-        self._approvals.deny_all(chat_id)
+        # Cancel before settling the open approvals. In the other order the
+        # turn can see "denied", carry on, and (on Python 3.11, where wait_for
+        # may swallow a cancellation that races a result) never stop at all.
         running.task.cancel()
         with contextlib.suppress(asyncio.CancelledError):
             await running.task
+        self._approvals.deny_all(chat_id)
 
     async def status(self, chat: Chat, chat_id: int) -> None:
         st = self._state.get(chat_id)
